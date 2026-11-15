@@ -158,6 +158,18 @@ if [[ "$1" == "init" ]]; then
    modprobe i2c-mux-pca954x
    modprobe pmbus
    modprobe emc2305
+   # Pin the /sys/class/hwmon enumeration order. /etc/fancontrol matches
+   # devices strictly by hwmon index and refuses to run (writing no PWM at
+   # all, which leaves the fans at the emc2305 power-on level of 0) if the
+   # indexes drift. This script runs in two very different contexts: on
+   # first boot it is started by the platform-modules package postinst from
+   # the cloud-init firstboot stage, long after udev coldplug has loaded
+   # coretemp (coretemp = hwmon1); on later boots this service starts before
+   # coldplug, so without this modprobe the emc2305 would register as hwmon1
+   # instead. Loading coretemp here, before any i2c device is created, makes
+   # every boot enumerate identically: acpitz=hwmon0, coretemp=hwmon1,
+   # emc2305=hwmon2, tmp75 monitors=hwmon3+, matching /etc/fancontrol.
+   modprobe coretemp
    # Pre-load the drivers that the devices below rely on. If they are left
    # to auto-load on first use, this service can run early enough in boot
    # that the kernel's request_module() is still deferred by the udev

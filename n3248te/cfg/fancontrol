@@ -1,20 +1,44 @@
 INTERVAL=5
-# The DEVPATHs below assume the pinned i2c bus numbering: the top-level
-# PCA9548 fan/temp channel sits at bus 7 (see n3248te-modules.conf, which
-# must load i2c-i801 before dell_n3248te_platform for this to hold).
-DEVPATH=hwmon1=devices/pci0000:00/0000:00:12.0/i2c-0/i2c-7/7-002c hwmon2=devices/pci0000:00/0000:00:12.0/i2c-0/i2c-7/7-0049 hwmon3=devices/pci0000:00/0000:00:12.0/i2c-0/i2c-7/7-004a hwmon4=devices/pci0000:00/0000:00:12.0/i2c-0/i2c-7/7-004b
-DEVNAME=hwmon1=emc2305 hwmon2=tmp75 hwmon3=tmp75 hwmon4=tmp75
+# fancontrol resolves hwmonN strictly by /sys/class/hwmon index and
+# re-validates DEVPATH/DEVNAME against the live tree on every start; if
+# the indexes have drifted it exits without writing any PWM, which leaves
+# the fans commanded off (the emc2305 driver probe writes pwm_min=0 to all
+# channels). The index layout below is deterministic on every boot because
+# n3248te_platform.sh pins the registration order:
+#
+#   hwmon0  acpitz    ACPI thermal zone, registered by the kernel at boot
+#   hwmon1  coretemp  pinned: n3248te_platform.sh modprobes coretemp before
+#                     any i2c device is created (on first boot platform init
+#                     runs from the platform-modules postinst long after udev
+#                     coldplug has already loaded coretemp; on later boots the
+#                     service starts before coldplug, so the explicit modprobe
+#                     is what makes both paths enumerate identically)
+#   hwmon2  emc2305   fan controller, first hwmon-creating new_device in init
+#   hwmon3  tmp75     i2c-7 0x49
+#   hwmon4  tmp75     i2c-7 0x4a
+#   hwmon5  tmp75     i2c-7 0x4b
+#   hwmon6  tmp75     i2c-7 0x4c (spare, not referenced below)
+#   hwmon7  tmp75     i2c-7 0x4f (spare, not referenced below)
+#   hwmon8  dps460    PSU1 (i2c-10 0x5e); PSU2 (i2c-11) gets hwmon9 when
+#                     present, after all of the above
+#
+# The DEVPATHs additionally assume the pinned i2c bus numbering: the top-level
+# PCA9548 fan/temp channel sits at bus 7 (see n3248te-modules.conf, which must
+# load the iSMT and i801 adapters before dell_n3248te_platform for this to
+# hold).
+DEVPATH=hwmon2=devices/pci0000:00/0000:00:12.0/i2c-0/i2c-7/7-002c hwmon3=devices/pci0000:00/0000:00:12.0/i2c-0/i2c-7/7-0049 hwmon4=devices/pci0000:00/0000:00:12.0/i2c-0/i2c-7/7-004a hwmon5=devices/pci0000:00/0000:00:12.0/i2c-0/i2c-7/7-004b
+DEVNAME=hwmon2=emc2305 hwmon3=tmp75 hwmon4=tmp75 hwmon5=tmp75
 
 # Fixed-speed mode: zones are always >= MAXTEMP(10C), so fancontrol pins
 # each output at MAXPWM=153 (~59% duty / ~8000 RPM) regardless of temp.
-FCTEMPS=hwmon1/pwm1=hwmon2/temp1_input hwmon1/pwm2=hwmon3/temp1_input hwmon1/pwm3=hwmon4/temp1_input
-FCFANS=hwmon1/pwm1=hwmon1/fan1_input hwmon1/pwm2=hwmon1/fan2_input hwmon1/pwm3=hwmon1/fan3_input
+FCTEMPS=hwmon2/pwm1=hwmon3/temp1_input hwmon2/pwm2=hwmon4/temp1_input hwmon2/pwm3=hwmon5/temp1_input
+FCFANS=hwmon2/pwm1=hwmon2/fan1_input hwmon2/pwm2=hwmon2/fan2_input hwmon2/pwm3=hwmon2/fan3_input
 
-MINTEMP=hwmon1/pwm1=0  hwmon1/pwm2=0 hwmon1/pwm3=0
-MAXTEMP=hwmon1/pwm1=10  hwmon1/pwm2=10 hwmon1/pwm3=10
+MINTEMP=hwmon2/pwm1=0  hwmon2/pwm2=0 hwmon2/pwm3=0
+MAXTEMP=hwmon2/pwm1=10  hwmon2/pwm2=10 hwmon2/pwm3=10
 
-MINSTART=hwmon1/pwm1=100  hwmon1/pwm2=100 hwmon1/pwm3=100
-MINSTOP=hwmon1/pwm1=152  hwmon1/pwm2=152 hwmon1/pwm3=152
+MINSTART=hwmon2/pwm1=100  hwmon2/pwm2=100 hwmon2/pwm3=100
+MINSTOP=hwmon2/pwm1=152  hwmon2/pwm2=152 hwmon2/pwm3=152
 
-MINPWM=hwmon1/pwm1=152  hwmon1/pwm2=152 hwmon1/pwm3=152
-MAXPWM=hwmon1/pwm1=153  hwmon1/pwm2=153 hwmon1/pwm3=153
+MINPWM=hwmon2/pwm1=152  hwmon2/pwm2=152 hwmon2/pwm3=152
+MAXPWM=hwmon2/pwm1=153  hwmon2/pwm2=153 hwmon2/pwm3=153

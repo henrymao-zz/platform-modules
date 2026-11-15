@@ -1,6 +1,11 @@
 [Unit]
 Description=Dell N3248TE Platform modules
-Before=pmon.service
+# fancontrol validates /etc/fancontrol against the live hwmon devices, so it
+# must not start before this unit has created them (on first boot the
+# platform modules are installed late, by the cloud-init firstboot script;
+# on later boots this unit would otherwise race fancontrol to multi-user
+# target).
+Before=pmon.service fancontrol.service
 After=platform-init.service
 DefaultDependencies=no
 
