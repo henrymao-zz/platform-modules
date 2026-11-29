@@ -1,0 +1,1370 @@
+Description: Remove IRQF_EARLY_RESUME flag from Dell FPGA OCORES drivers
+ IRQF_EARLY_RESUME was removed from the Linux kernel in 5.19. Replace it
+ with 0 in the request_irq() calls of the Dell FPGA OCORES I2C drivers so
+ the modules build against kernel 7.0+.
+Author: Canonical Workshop
+
+--- a/common/dell_fpga_ocores.c
++++ b/common/dell_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/s5212f/modules/dell_s5212f_fpga_ocores.c
++++ b/s5212f/modules/dell_s5212f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/s5224f/modules/dell_s5224f_fpga_ocores.c
++++ b/s5224f/modules/dell_s5224f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/s5232f/modules/dell_s5232f_fpga_ocores.c
++++ b/s5232f/modules/dell_s5232f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/s5248f/modules/dell_s5248f_fpga_ocores.c
++++ b/s5248f/modules/dell_s5248f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/s5296f/modules/dell_s5296f_fpga_ocores.c
++++ b/s5296f/modules/dell_s5296f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/s5448f/modules/dell_s5448f_fpga_ocores.c
++++ b/s5448f/modules/dell_s5448f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/z9264f/modules/dell_z9264f_fpga_ocores.c
++++ b/z9264f/modules/dell_z9264f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/z9432f/modules/dell_z9432f_fpga_ocores.c
++++ b/z9432f/modules/dell_z9432f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/z9664f/modules/dell_z9664f_fpga_ocores.c
++++ b/z9664f/modules/dell_z9664f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+--- a/z9864f/modules/dell_z9864f_fpga_ocores.c
++++ b/z9864f/modules/dell_z9864f_fpga_ocores.c
+@@ -1101,41 +1101,41 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             /* FPGA SPEC 4.3.1.34, First i2c channel mapped to vector 8 */
+         switch (irq_num_id) {
+             case FPGA_MSI_VECTOR_ID_8:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[0]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_9:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[1]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_10:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[2]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_11:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[3]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_12:
+-                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, IRQF_EARLY_RESUME,
++                err = request_irq(dev->irq + irq_num_id, fpgai2c_isr, 0,
+                     FPGA_PCI_NAME, &fpgalogic_i2c[4]);
+                 fpgapci->irq_assigned++;
+                 break;
+             case FPGA_MSI_VECTOR_ID_13:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[5]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_14:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_5) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[6]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+@@ -1145,63 +1145,63 @@ static int register_intr_handler(struct pci_dev *dev, int irq_num_id)
+             case FPGA_MSI_VECTOR_ID_16:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_7) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[7]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_17:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[8]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_18:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_8) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[9]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_19:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[10]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_20:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_10) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[11]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_21:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[12]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_22:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[13]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_23:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[14]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
+             case FPGA_MSI_VECTOR_ID_24:
+                 if (total_i2c_pci_bus > I2C_PCI_BUS_NUM_12) {
+                     err = request_irq(dev->irq + irq_num_id, fpgai2c_isr,
+-                        IRQF_EARLY_RESUME, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
++                        0, FPGA_PCI_NAME, &fpgalogic_i2c[15]);
+                     fpgapci->irq_assigned++;
+                 }
+                 break;
