@@ -107,12 +107,22 @@ switch_board_sfp() {
 #This enables the adapter to respond for i2c commands
 switch_board_modsel() {
 	resource="/sys/bus/pci/devices/0000:04:00.0/resource0"
-	for ((i=1;i<=64;i++));
-	do
-		port_addr=$(( 16384 + ((i - 1) * 16)))
-		hex=$( printf "0x%x" $port_addr )
-		/usr/bin/pcisysfs.py --set --offset $hex --val 0x10 --res $resource  > /dev/null 2>&1
+	local -i i rc=0
+
+	for ((i=1; i<=64; i++)); do
+		port_addr=$(( 16384 + ((i - 1) * 16) ))
+		hex=$( printf "0x%x" "$port_addr" )
+		if ! /usr/bin/pcisysfs.py --set --offset "$hex" --val 0x10 --res "$resource"; then
+			echo "s5232f_platform: modsel write failed for port $i (offset $hex)" >&2
+			rc=1
+		fi
 	done
+
+	# Give the QSFP modules time to power up their I2C interface after
+	# ModSelL is asserted, before switchdevd/SAI reads them.
+	sleep 2
+
+	return "$rc"
 }
 
 #This enables the led control for CPU and default states 
