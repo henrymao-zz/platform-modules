@@ -2,3 +2,4 @@
 0002-cls-i2c-mux-irq-find-mapping.patch
 0003-fpga-gpio-set-return-int.patch
 0004-fix-service-usr-local-to-usr.patch
+0005-fpga-ocores-remove-irqf-early-resume.patch
