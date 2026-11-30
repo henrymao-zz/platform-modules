@@ -31,6 +31,7 @@ DIAG_SOCKET = "/var/run/switchdevd/diag.socket"
 
 CTRL_BASE = 0x4000
 RETL_MASK = 1 << 4
+MODPRS_MASK = 1 << 4       # ModPrsL in the status slot, active low
 QSFP_PORTS = 32          # slots 0..31
 
 PULSE_SECONDS = 3
@@ -64,6 +65,26 @@ def carrier_up(name):
         return open("/sys/class/net/%s/carrier" % name).read().strip() == "1"
     except OSError:
         return False
+
+
+def module_present(slot):
+    """Read ModPrsL from the FPGA status slot of the given 0-based QSFP
+    slot. Bit 4 is active low: clear = module present. Ports without a
+    module can never come up and must not be pulsed or bounced."""
+    fd = open(BASE_RES, "r+b")
+    mm = mmap.mmap(fd.fileno(), 0)
+    try:
+        off = CTRL_BASE + slot * 16 + 4
+        mm.seek(off)
+        val = struct.unpack("<I", mm.read(4))[0]
+        return (val & MODPRS_MASK) == 0
+    except Exception:
+        # unreadable status: assume present so a real module is not
+        # starved of recovery attempts
+        return True
+    finally:
+        mm.close()
+        fd.close()
 
 
 def pulse_modules(slots):
@@ -150,10 +171,15 @@ def main():
 
     ports = read_port_config()
     for attempt in range(1, MAX_ATTEMPTS + 1):
-        down = [(name, idx) for name, idx in ports if not carrier_up(name)]
+        # only act on ports that have a module installed: empty cages are
+        # always NO-CARRIER and would otherwise be pulsed and bounced on
+        # every attempt of every boot for nothing
+        down = [(name, idx) for name, idx in ports
+                if not carrier_up(name) and module_present(idx - 1)]
         if not down:
             return
-        print("attempt %d: %d port(s) down" % (attempt, len(down)))
+        print("attempt %d: %d port(s) down with module present"
+              % (attempt, len(down)))
 
         # pulse only the modules of ports that are down, then bounce those
         # ports through the diag shell (bcm port enable off/on re-runs the
