@@ -1,0 +1,14 @@
+[Unit]
+Description=Dell S5232F QSFP link recovery after boot
+After=switchdevd.service
+Wants=switchdevd.service
+
+[Service]
+Type=oneshot
+# -u: unbuffered stdout so attempt logs reach the journal immediately and
+# survive a reboot that kills the service mid-run
+ExecStart=/usr/bin/python3 -u /usr/bin/qsfp_recover.py
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

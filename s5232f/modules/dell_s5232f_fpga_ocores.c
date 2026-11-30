@@ -314,9 +314,15 @@ enum {
 #define FPGA_MSI_VECTOR_ID_24      24
 
 #define MAX_WAIT_LOOP           10
+/* Max iterations (x 100us) to wait for a pending interrupt flag to clear
+ * after a channel reset; 50ms covers a worst-case 100kHz byte time with
+ * ample margin. */
+#define IACK_CLEAR_MAX          500
 
 static int total_i2c_pci_bus = 0;
 static uint32_t board_rev_type = 0;
+/* Bitmask of i2c channels whose init failed and must not be registered. */
+static unsigned long chan_init_failed;
 static struct fpgalogic_i2c	fpgalogic_i2c[I2C_PCI_MAX_BUS];
 static struct i2c_adapter 	i2c_pci_adap[I2C_PCI_MAX_BUS];
 static struct mutex 		i2c_xfer_lock[I2C_PCI_MAX_BUS];
@@ -726,6 +732,21 @@ static int fpgai2c_xfer(struct i2c_adapter *adap, struct i2c_msg *msgs, int num)
         if (wait_event_timeout(i2c->wait,
             ((i2c->state == STATE_DONE) || (i2c->state == STATE_ERROR)), HZ/2))
             ret = (i2c->state == STATE_DONE) ? num : -EIO;
+        else {
+            /* Transfer timed out mid-flight (e.g. the previous boot left
+             * the channel wedged mid-transfer). Quiesce the channel so
+             * the next transfer does not race a stale interrupt: mask the
+             * IRQ, park the bus with a STOP, clear the pending flag and
+             * re-enable. Otherwise the channel stays wedged and every
+             * later access on it (mux select, EEPROM read) fails until
+             * reboot. */
+            fpgai2c_reg_set(i2c, FPGAI2C_REG_CONTROL, FPGAI2C_REG_CTRL_EN);
+            fpgai2c_stop(i2c);
+            fpgai2c_reg_set(i2c, FPGAI2C_REG_CMD, FPGAI2C_REG_CMD_IACK);
+            i2c->state = STATE_ERROR;
+            fpgai2c_reg_set(i2c, FPGAI2C_REG_CONTROL,
+                    FPGAI2C_REG_CTRL_EN | FPGAI2C_REG_CTRL_IEN);
+        }
         return ret;
     }
 }
@@ -795,9 +816,13 @@ static int fpgai2c_init(struct fpgalogic_i2c *i2c)
 	/* Init the device */
     fpgai2c_reg_set(i2c, FPGAI2C_REG_CONTROL, ctrl | FPGAI2C_REG_CTRL_EN);
     if (use_irq) {
-        /* Clear any pending interrupts */
+        /* Clear any pending interrupts. A channel left mid-transfer by the
+         * previous boot can need several IACKs before the flag stays
+         * clear; if it never clears the channel is unusable, so fail the
+         * channel init (the caller skips the channel) instead of
+         * enabling a storming IRQ. */
         fpgai2c_reg_set(i2c, FPGAI2C_REG_CMD, FPGAI2C_REG_CMD_IACK);
-        while (loop < MAX_WAIT_LOOP) {
+        while (loop < IACK_CLEAR_MAX) {
             stat = fpgai2c_reg_get(i2c, FPGAI2C_REG_STATUS);
             if (stat & FPGAI2C_REG_STAT_IF) {
                 udelay(100);
@@ -806,8 +831,9 @@ static int fpgai2c_init(struct fpgalogic_i2c *i2c)
                 break;
             }
         }
-        if (loop >=10) {
+        if (loop >= IACK_CLEAR_MAX) {
             printk("interrupts can't be cleared: loop %d\n", loop);
+            return -ENODEV;
         }
     }
 	fpgai2c_dump(i2c);
@@ -825,6 +851,8 @@ static int fpgai2c_interrupt_enable(struct fpgapci_dev *fpgapci)
 
     /* Enable Interrupts */
     for (i = 0 ; i < total_i2c_pci_bus; i ++) {
+        if (test_bit(i, &chan_init_failed))
+            continue;
         fpgai2c_reg_set(&fpgalogic_i2c[i], FPGAI2C_REG_CONTROL, ctrl | FPGAI2C_REG_CTRL_IEN | FPGAI2C_REG_CTRL_EN);
     }
     return 0;
@@ -863,7 +891,7 @@ static int  i2c_pci_add_bus (struct i2c_adapter *adap)
 
 static int i2c_init_internal_data(void)
 {
-	int i;
+	int i, attempt;
 	uint32_t sys_srr;
 
 	for( i = 0; i < total_i2c_pci_bus; i++ )
@@ -877,22 +905,41 @@ static int i2c_init_internal_data(void)
 		fpgalogic_i2c[i].base = fpga_base_addr + i*FPGALOGIC_CH_OFFSET;
 		mutex_init(&fpgalogic_i2c[i].lock);
 
-		/* Software reset each channel before initializing it */
-		iowrite32(~(0x1 << i) & SYS_SRR_MASK, fpga_ctl_addr + SYS_SRR);
-		do {
-			sys_srr = ioread32(fpga_ctl_addr + SYS_SRR);
-			if (sys_srr & (0x1 << i)) {
+		/* Software reset each channel before initializing it. The
+		 * previous boot may have powered down mid-transfer leaving the
+		 * channel wedged: pulse the reset until the readback verifiably
+		 * shows the channel out of reset, and skip the channel (do not
+		 * register its adapter) if it refuses, instead of programming
+		 * it blind. */
+		for (attempt = 0; attempt < SYS_SRR_RST_MAX; attempt++) {
+			rst_cnt = 0;
+			iowrite32(~(0x1 << i) & SYS_SRR_MASK, fpga_ctl_addr + SYS_SRR);
+			do {
+				sys_srr = ioread32(fpga_ctl_addr + SYS_SRR);
+				if (!(sys_srr & (0x1 << i)))
+					break;
 				mdelay(40);
-			} else {
+				rst_cnt++;
+			} while (rst_cnt < SYS_SRR_RST_MAX);
+			if (!(sys_srr & (0x1 << i)))
 				break;
-			}
-			rst_cnt++;
-		} while (rst_cnt < SYS_SRR_RST_MAX);
+		}
+		if (attempt == SYS_SRR_RST_MAX) {
+			pr_err("fpgapci: i2c ch %d (bus %d) stuck in soft-reset, skipping\n",
+				i, i + 600);
+			set_bit(i, &chan_init_failed);
+			continue;
+		}
 
 		mdelay(1);
 		iowrite32(SYS_SRR_MASK, fpga_ctl_addr + SYS_SRR);
 
-		fpgai2c_init(&fpgalogic_i2c[i]);
+		if (fpgai2c_init(&fpgalogic_i2c[i])) {
+			pr_err("fpgapci: i2c ch %d (bus %d) init failed, skipping\n",
+				i, i + 600);
+			set_bit(i, &chan_init_failed);
+			continue;
+		}
 	}
 
 	return 0;
@@ -911,6 +958,7 @@ static int i2c_pci_init (struct fpgapci_dev *fpgapci)
 
        printk("vendor 0x%x, num_bus 0x%x\n", fpgapci->pci_dev->vendor, num_bus);
        total_i2c_pci_bus = num_bus;
+       chan_init_failed = 0;
 
 	memset (&i2c_pci_adap, 0, sizeof(i2c_pci_adap));
 	memset (&fpgalogic_i2c, 0, sizeof(fpgalogic_i2c));
@@ -921,6 +969,8 @@ static int i2c_pci_init (struct fpgapci_dev *fpgapci)
 	i2c_init_internal_data();
 
 	for (i = 0 ; i < total_i2c_pci_bus; i ++) {
+		if (test_bit(i, &chan_init_failed))
+			continue;
 
 		i2c_pci_adap[i].owner = THIS_MODULE;
 		i2c_pci_adap[i].class = I2C_CLASS_HWMON;

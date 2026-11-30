@@ -210,6 +210,35 @@ get_reboot_cause() {
     /usr/bin/pcisysfs.py --set --val 0x0 --offset 0x18 --res $resource
 }
 
+# Wait for the 16 FPGA I2C channel adapters (i2c-600..i2c-615) to appear.
+# A channel left mid-transfer by the previous boot can fail its init; the
+# driver then skips it and its bus never shows up, leaving every port behind
+# it (e.g. QSFP25-32 / Ethernet124 behind the mux on i2c-606) dead until the
+# next power-cycle. Reload the module to give a wedged FPGA a fresh reset
+# pulse before giving up.
+load_fpga_i2c() {
+    attempt=1
+    while [ $attempt -le 3 ]; do
+        sleep 1
+        missing=""
+        for bus in $(seq 600 615); do
+            [ -e /sys/bus/i2c/devices/i2c-$bus ] || missing="$missing $bus"
+        done
+        if [ -z "$missing" ]; then
+            return 0
+        fi
+        echo "s5232f_platform: load_fpga_i2c: i2c buses missing:$missing (attempt $attempt)"
+        if [ $attempt -lt 3 ]; then
+            modprobe -r dell_s5232f_fpga_ocores 2>/dev/null
+            sleep 2
+            modprobe dell_s5232f_fpga_ocores
+        fi
+        attempt=$((attempt + 1))
+    done
+    echo "s5232f_platform: load_fpga_i2c: buses$missing still missing after retries, continuing degraded"
+    return 0
+}
+
 init_devnum
 
 if [ "$1" == "init" ]; then
@@ -219,6 +248,7 @@ if [ "$1" == "init" ]; then
     modprobe ipmi_si kipmid_max_busy_us=1000
     modprobe i2c_ocores
     modprobe dell_s5232f_fpga_ocores
+    load_fpga_i2c
     sys_eeprom "new_device"
     get_reboot_cause
     switch_board_qsfp_mux "new_device"
@@ -235,6 +265,15 @@ if [ "$1" == "init" ]; then
     echo -2 > /sys/bus/i2c/drivers/pca954x/605-0074/idle_state
     echo -2 > /sys/bus/i2c/drivers/pca954x/606-0074/idle_state
     echo -2 > /sys/bus/i2c/drivers/pca954x/607-0074/idle_state
+    # Pulse ResetL on all QSFP modules BEFORE the SerDes is trained (this
+    # service is ordered Before=switchdevd.service): QSFP modules keep
+    # their CDR state across a warm reboot (standby power) and a freshly
+    # trained SerDes can fail to lock against the stale module state,
+    # leaving the port at PCS local-fault until the next power cycle.
+    # This lowers the failure odds but is NOT deterministic (measured
+    # 2/5 boots clean without the recovery service): qsfp-recover.service
+    # runs after switchdevd and heals any port that still fails to lock.
+    /usr/bin/qsfp_reset.py
 
 elif [ "$1" == "deinit" ]; then
     sys_eeprom "delete_device"
