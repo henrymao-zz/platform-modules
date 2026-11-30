@@ -1,18 +1,17 @@
+sonic-dell-platform-modules (2.1) resolute; urgency=medium
+
+  * S5232F: fix Ethernet124 (ce31) link-down after ~50% of reboots:
+    FPGA I2C channel init made robust (verified soft-reset retry, skip
+    wedged channels), pending-IF clear budget raised to 50ms with real
+    failure, transfer-timeout quiesce, and s5232f_platform.sh reloads
+    the FPGA module when i2c-600..615 buses are missing (source fix on
+    the 202405 branch; no quilt patch needed).
+
+ -- Henry Mao <henry.mao@canonical.com>  Mon, 30 Nov 2026 10:00:00 +0800
+
 sonic-dell-platform-modules (2.0) resolute; urgency=medium
 
   * Rebuild against kernel 7.0.0-1002-sonic
   * Add kernel API compatibility patches for Ubuntu
 
  -- Henry Mao <henry.mao@canonical.com>  Mon, 26 May 2026 12:00:00 +0800
-
-sonic-dell-platform-modules (1.1) unstable; urgency=low
-
-  * Add support for Dell S6100
-
- -- Dell Team <support@dell.com>  Wed, 08 Feb 2017 15:57:40 -0800
-
-sonic-dell-platform-modules (1.0) unstable; urgency=low
-
-  * Initial release
-
- -- Dell Team <support@dell.com>  Mon, 6 Feb 2017 10:10:10 -0800
