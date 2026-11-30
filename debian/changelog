@@ -1,3 +1,11 @@
+sonic-dell-platform-modules (2.6) resolute; urgency=medium
+
+  * S5232F: flush qsfp_recover journal output live (-u + flush=True):
+    block-buffered stdout made a mid-loop reboot lose the attempt logs
+    and a validation loop misread the recovery service as idle.
+
+ -- Henry Mao <henry.mao@canonical.com>  Mon, 30 Nov 2026 20:00:00 +0800
+
 sonic-dell-platform-modules (2.5) resolute; urgency=medium
 
   * S5232F: restore qsfp-recover.service: the pre-train ResetL pulse
