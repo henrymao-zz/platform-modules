@@ -179,7 +179,7 @@ def main():
         if not down:
             return
         print("attempt %d: %d port(s) down with module present"
-              % (attempt, len(down)))
+              % (attempt, len(down)), flush=True)
 
         # pulse only the modules of ports that are down, then bounce those
         # ports through the diag shell (bcm port enable off/on re-runs the
