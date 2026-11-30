@@ -8,3 +8,6 @@ systemctl start platform-modules-s5232f.service
 
 #DEBHELPER#
 
+
+# Enable QSFP link recovery service (warm-reboot stale module state)
+systemctl enable qsfp-recover.service

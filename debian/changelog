@@ -1,3 +1,18 @@
+sonic-dell-platform-modules (2.2) resolute; urgency=medium
+
+  * S5232F: fix Ethernet124 (ce31) link-down after ~50% of reboots:
+    QSFP modules keep their CDR state across a warm reboot (standby
+    power) and the freshly booted SerDes can fail to lock against the
+    stale module state, never recovering until the next power cycle.
+    New qsfp-recover.service runs qsfp_recover.py after switchdevd:
+    pulse ResetL on the modules of NO-CARRIER ports and bounce those
+    ports via the Broadcom diag shell (SDK portmod re-init), retried
+    until the links are up. Also hardens FPGA I2C channel init and
+    reloads the FPGA module when i2c-600..615 buses are missing
+    (202405-branch source fixes).
+
+ -- Henry Mao <henry.mao@canonical.com>  Mon, 30 Nov 2026 12:30:00 +0800
+
 sonic-dell-platform-modules (2.1) resolute; urgency=medium
 
   * S5232F: fix Ethernet124 (ce31) link-down after ~50% of reboots:
@@ -5,7 +20,7 @@ sonic-dell-platform-modules (2.1) resolute; urgency=medium
     wedged channels), pending-IF clear budget raised to 50ms with real
     failure, transfer-timeout quiesce, and s5232f_platform.sh reloads
     the FPGA module when i2c-600..615 buses are missing (source fix on
-    the 202405 branch; no quilt patch needed).
+    the 202405 branch; no quilt patch needed for this change).
 
  -- Henry Mao <henry.mao@canonical.com>  Mon, 30 Nov 2026 10:00:00 +0800
 
