@@ -260,6 +260,9 @@ if [ "$1" == "init" ]; then
     # their CDR state across a warm reboot (standby power) and a freshly
     # trained SerDes can fail to lock against the stale module state,
     # leaving the port at PCS local-fault until the next power cycle.
+    # This lowers the failure odds but is NOT deterministic (measured
+    # 2/5 boots clean without the recovery service): qsfp-recover.service
+    # runs after switchdevd and heals any port that still fails to lock.
     /usr/bin/qsfp_reset.py
 
 elif [ "$1" == "deinit" ]; then
