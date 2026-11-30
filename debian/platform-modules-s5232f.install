@@ -11,3 +11,4 @@ common/onie_mode_set usr/bin
 common/pcisysfs.py usr/bin
 s5232f/scripts/qsfp_recover.py usr/bin
 s5232f/systemd/qsfp-recover.service etc/systemd/system
+s5232f/scripts/qsfp_reset.py usr/bin

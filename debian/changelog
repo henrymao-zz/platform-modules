@@ -1,3 +1,14 @@
+sonic-dell-platform-modules (2.3) resolute; urgency=medium
+
+  * S5232F: pre-train QSFP module reset to prevent warm-reboot lock
+    failures: s5232f_platform.sh now pulses ResetL on all QSFP modules
+    at boot (qsfp_reset.py), strictly before switchdevd trains the
+    SerDes (platform-modules service now Before=switchdevd.service).
+    qsfp-recover.service is kept as the post-train safety net and for
+    runtime recovery.
+
+ -- Henry Mao <henry.mao@canonical.com>  Mon, 30 Nov 2026 14:00:00 +0800
+
 sonic-dell-platform-modules (2.2) resolute; urgency=medium
 
   * S5232F: fix Ethernet124 (ce31) link-down after ~50% of reboots:
